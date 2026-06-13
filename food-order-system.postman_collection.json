@@ -1,0 +1,90 @@
+{
+	"info": {
+		"_postman_id": "8c5938f3-e5d0-4965-ab51-69fca3783a48",
+		"name": "Online Food Order System",
+		"description": "Postman Collection for Online Food Order Processing System microservices endpoints.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Create Order",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"customerName\": \"Alice Smith\",\n  \"item\": \"Pepperoni Pizza Large\",\n  \"amount\": 18.99\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8081/api/orders",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"api",
+						"orders"
+					]
+				},
+				"description": "Submit a new customer order. Generates a database order record, schedules process state, and dispatches the OrderCreatedEvent."
+			},
+			"response": []
+		},
+		{
+			"name": "Get Orders",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8081/api/orders",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"api",
+						"orders"
+					]
+				},
+				"description": "Fetch list of all order records inside MySQL DB."
+			},
+			"response": []
+		},
+		{
+			"name": "Get Order By Id",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8081/api/orders/1",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"api",
+						"orders",
+						"1"
+					]
+				},
+				"description": "Fetch a specific order matching the provided database numeric primary key. Returns 404 if not found."
+			},
+			"response": []
+		}
+	],
+	"protocolProfileBehavior": {}
+}

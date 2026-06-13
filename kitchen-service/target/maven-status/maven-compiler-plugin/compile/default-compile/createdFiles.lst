@@ -1,0 +1,10 @@
+com\foodorder\kitchenservice\dto\KitchenRequest.class
+com\foodorder\kitchenservice\service\KitchenService.class
+com\foodorder\kitchenservice\entity\KitchenTicket.class
+com\foodorder\kitchenservice\service\impl\KitchenServiceImpl.class
+com\foodorder\kitchenservice\KitchenServiceApplication.class
+com\foodorder\kitchenservice\repository\KitchenRepository.class
+com\foodorder\kitchenservice\controller\KitchenController.class
+com\foodorder\kitchenservice\dto\KitchenResponse.class
+com\foodorder\kitchenservice\exception\GlobalExceptionHandler.class
+com\foodorder\kitchenservice\config\KitchenConfig.class

@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: foodorder-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: Prakash6@
+      MYSQL_DATABASE: food_order_system
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - foodorder-network
+
+  activemq:
+    image: rmohr/activemq:latest
+    container_name: foodorder-activemq
+    restart: always
+    environment:
+      ACTIVEMQ_ADMIN_USER: admin
+      ACTIVEMQ_ADMIN_PASSWORD: admin
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+    networks:
+      - foodorder-network
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    depends_on:
+      - mysql
+      - activemq
+    ports:
+      - "8081:8081"
+    networks:
+      - foodorder-network
+
+  payment-service:
+    build: ./payment-service
+    container_name: payment-service
+    depends_on:
+      - mysql
+      - activemq
+    ports:
+      - "8082:8082"
+    networks:
+      - foodorder-network
+
+  kitchen-service:
+    build: ./kitchen-service
+    container_name: kitchen-service
+    depends_on:
+      - mysql
+      - activemq
+    ports:
+      - "8083:8083"
+    networks:
+      - foodorder-network
+
+  delivery-service:
+    build: ./delivery-service
+    container_name: delivery-service
+    depends_on:
+      - mysql
+      - activemq
+    ports:
+      - "8084:8084"
+    networks:
+      - foodorder-network
+
+volumes:
+  mysql_data:
+
+networks:
+  foodorder-network:
+    driver: bridge

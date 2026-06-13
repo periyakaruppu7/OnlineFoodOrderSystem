@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Online Food Order Processing System - Simple HTML/CSS/JS Dashboard." />
+    <title>GigaFood Processing System</title>
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Ambient Glows -->
+      <div class="glow glow-1"></div>
+      <div class="glow glow-2"></div>
+
+      <!-- Header -->
+      <header class="main-header">
+        <div class="logo-area">
+          <div class="logo-box">
+            <svg class="icon-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          </div>
+          <div class="logo-text">
+            <h2>GigaFood <span class="status-dot animate-pulse"></span></h2>
+            <p>Live Ordering Portal</p>
+          </div>
+        </div>
+        <!-- Mobile Navigation Tabs (controlled by JS) -->
+        <div class="mobile-nav">
+          <button class="nav-tab active" data-tab="home">Menu</button>
+          <button class="nav-tab" data-tab="cart">Cart</button>
+          <button class="nav-tab" data-tab="track">Tracking</button>
+        </div>
+      </header>
+
+      <!-- Main Layout -->
+      <main class="main-content">
+        <div class="content-wrapper">
+          
+          <!-- Left Column (Cart Checkout + Active Tracker) -->
+          <div class="col-left space-y" id="panel-left">
+            
+            <!-- Checkout Cart Card -->
+            <section class="card shadow" id="cart-card">
+              <div class="card-header">
+                <h3 class="flex items-center gap-small"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg> Checkout Cart</h3>
+                <span class="badge badge-orange hidden" id="cart-badge">1 Selected</span>
+              </div>
+              <div class="card-body">
+                <div id="cart-alert-success" class="alert alert-success hidden"></div>
+                <div id="cart-alert-error" class="alert alert-error hidden"></div>
+                
+                <div id="cart-preview" class="empty-cart">
+                  <svg class="icon-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                  <p class="title">Your cart is empty</p>
+                  <p class="sub">Click any dish from the menu to add it</p>
+                </div>
+                
+                <form id="checkout-form" class="space-y">
+                  <div class="input-group">
+                    <label class="label"><svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Customer Name</label>
+                    <input type="text" id="customer-name" required placeholder="Enter your name" class="input" />
+                  </div>
+                  <button type="submit" id="place-order-btn" disabled class="btn btn-primary w-full flex items-center justify-center gap-small">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Place Order
+                  </button>
+                </form>
+              </div>
+            </section>
+
+            <!-- Active Tracker Card -->
+            <section class="card shadow" id="tracker-card">
+              <div class="card-header">
+                <h3 class="flex items-center gap-small"><svg class="icon text-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Active Deliveries</h3>
+                <span class="badge badge-orange hidden" id="active-count">0</span>
+              </div>
+              <div id="active-deliveries-list" class="card-body list-body">
+                <!-- Loaded dynamically by JS -->
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Column (Menu + Past History) -->
+          <div class="col-right space-y" id="panel-right">
+            
+            <!-- Menu Panel -->
+            <section class="card shadow" id="menu-card">
+              <div class="card-header-flex border-b">
+                <div class="category-tabs" id="category-tabs">
+                  <!-- Loaded dynamically by JS -->
+                </div>
+                <div class="search-box">
+                  <svg class="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input type="text" id="search-input" placeholder="Search items..." class="search-input-field" />
+                </div>
+              </div>
+              <div class="card-body grid-body max-h-menu" id="menu-grid">
+                <!-- Loaded dynamically by JS -->
+              </div>
+            </section>
+
+            <!-- Order History -->
+            <section class="card shadow" id="history-card">
+              <div class="card-header-flex border-b">
+                <h3 class="flex items-center gap-small"><svg class="icon text-slate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Order History</h3>
+                <div class="filter-tabs" id="history-filter-tabs">
+                  <button class="filter-btn active" data-filter="ALL">All</button>
+                  <button class="filter-btn" data-filter="DELIVERED">Delivered</button>
+                  <button class="filter-btn" data-filter="FAILED">Failed</button>
+                  <button class="filter-btn" data-filter="CANCELLED">Cancelled</button>
+                </div>
+              </div>
+              <div class="card-body overflow-x" id="history-table-container">
+                <!-- Loaded dynamically by JS -->
+              </div>
+            </section>
+
+          </div>
+
+        </div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="main-footer">
+        GigaFood Portals · Simple Static HTML/CSS/JS · Spring Boot API · ActiveMQ · Camunda BPM
+      </footer>
+    </div>
+
+    <!-- Script loading -->
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>

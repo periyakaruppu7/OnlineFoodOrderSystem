@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="order-process" name="Order Processing Workflow" isExecutable="true" camunda:historyTimeToLive="180">
+    
+    <!-- Start Event -->
+    <bpmn:startEvent id="StartEvent_Order" name="Order Placed">
+      <bpmn:outgoing>Flow_Start_To_Payment</bpmn:outgoing>
+    </bpmn:startEvent>
+    
+    <bpmn:sequenceFlow id="Flow_Start_To_Payment" sourceRef="StartEvent_Order" targetRef="ServiceTask_Payment" />
+    
+    <!-- Payment Service Task -->
+    <bpmn:serviceTask id="ServiceTask_Payment" name="Process Payment" camunda:delegateExpression="${processPaymentDelegate}">
+      <bpmn:incoming>Flow_Start_To_Payment</bpmn:incoming>
+      <bpmn:outgoing>Flow_Payment_To_Gateway</bpmn:outgoing>
+    </bpmn:serviceTask>
+    
+    <bpmn:sequenceFlow id="Flow_Payment_To_Gateway" sourceRef="ServiceTask_Payment" targetRef="Gateway_PaymentResult" />
+    
+    <!-- Exclusive Gateway -->
+    <bpmn:exclusiveGateway id="Gateway_PaymentResult" name="Payment Successful?">
+      <bpmn:incoming>Flow_Payment_To_Gateway</bpmn:incoming>
+      <bpmn:outgoing>Flow_Payment_Success</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Payment_Failed</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    
+    <!-- Payment Success Path -->
+    <bpmn:sequenceFlow id="Flow_Payment_Success" name="Yes" sourceRef="Gateway_PaymentResult" targetRef="ServiceTask_Kitchen">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${paymentSuccess == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    
+    <!-- Kitchen Task -->
+    <bpmn:serviceTask id="ServiceTask_Kitchen" name="Send to Kitchen" camunda:delegateExpression="${sendToKitchenDelegate}">
+      <bpmn:incoming>Flow_Payment_Success</bpmn:incoming>
+      <bpmn:outgoing>Flow_Kitchen_To_Delivery</bpmn:outgoing>
+    </bpmn:serviceTask>
+    
+    <bpmn:sequenceFlow id="Flow_Kitchen_To_Delivery" sourceRef="ServiceTask_Kitchen" targetRef="ServiceTask_Delivery" />
+    
+    <!-- Delivery Task -->
+    <bpmn:serviceTask id="ServiceTask_Delivery" name="Assign Delivery" camunda:delegateExpression="${assignDeliveryDelegate}">
+      <bpmn:incoming>Flow_Kitchen_To_Delivery</bpmn:incoming>
+      <bpmn:outgoing>Flow_Delivery_To_Update</bpmn:outgoing>
+    </bpmn:serviceTask>
+    
+    <bpmn:sequenceFlow id="Flow_Delivery_To_Update" sourceRef="ServiceTask_Delivery" targetRef="ServiceTask_UpdateStatus" />
+    
+    <!-- Update Order Status Task -->
+    <bpmn:serviceTask id="ServiceTask_UpdateStatus" name="Update Order Status (DELIVERED)" camunda:delegateExpression="${updateOrderStatusDelegate}">
+      <bpmn:incoming>Flow_Delivery_To_Update</bpmn:incoming>
+      <bpmn:outgoing>Flow_Update_To_End</bpmn:outgoing>
+    </bpmn:serviceTask>
+    
+    <bpmn:sequenceFlow id="Flow_Update_To_End" sourceRef="ServiceTask_UpdateStatus" targetRef="EndEvent_OrderCompleted" />
+    
+    <!-- Order Completed End Event -->
+    <bpmn:endEvent id="EndEvent_OrderCompleted" name="Order Completed">
+      <bpmn:incoming>Flow_Update_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    
+    <!-- Payment Failed Path -->
+    <bpmn:sequenceFlow id="Flow_Payment_Failed" name="No" sourceRef="Gateway_PaymentResult" targetRef="ServiceTask_CancelOrder">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${paymentSuccess == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    
+    <!-- Cancel Order Task -->
+    <bpmn:serviceTask id="ServiceTask_CancelOrder" name="Cancel Order" camunda:delegateExpression="${cancelOrderDelegate}">
+      <bpmn:incoming>Flow_Payment_Failed</bpmn:incoming>
+      <bpmn:outgoing>Flow_Cancel_To_End</bpmn:outgoing>
+    </bpmn:serviceTask>
+    
+    <bpmn:sequenceFlow id="Flow_Cancel_To_End" sourceRef="ServiceTask_CancelOrder" targetRef="EndEvent_PaymentFailed" />
+    
+    <!-- Payment Failed End Event -->
+    <bpmn:endEvent id="EndEvent_PaymentFailed" name="Order Cancelled">
+      <bpmn:incoming>Flow_Cancel_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    
+  </bpmn:process>
+</bpmn:definitions>
